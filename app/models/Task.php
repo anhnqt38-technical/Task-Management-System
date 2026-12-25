@@ -244,4 +244,39 @@ class Task
         return $stmt->rowCount() > 0;
     }
 
+
+    // Update task status
+    public function updateStatus($id, $userId, $status)
+    {
+        // Danh sach trang thai hop le
+        $allowedStatuses = [
+            'pending',
+            'in_progress',
+            'completed'
+        ];
+
+        // Kiem tra trang thai
+        if (!in_array($status, $allowedStatuses, true)) {
+            return false;
+        }
+
+        // Cau lenh SQL
+        $sql = "UPDATE tasks
+                SET status = :status
+                WHERE id = :id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        // Truyen du lieu vao SQL
+        $stmt->bindValue(':status', $status, PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+
+        // Thuc thi
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
 }
