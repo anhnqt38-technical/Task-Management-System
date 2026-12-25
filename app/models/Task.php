@@ -278,5 +278,5 @@ class Task
 
         return $stmt->rowCount() > 0;
     }
-
+    
 }
