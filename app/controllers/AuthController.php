@@ -156,4 +156,21 @@ class AuthController
         return false;
     }
 
+
+    // Check admin role
+    public function isAdmin()
+    {
+        // Check login session
+        if (!$this->isLoggedIn()) {
+            return false;
+        }
+
+        // Check user role
+        if ($_SESSION['user']['role'] === 'admin') {
+            return true;
+        }
+
+        return false;
+    }
+
 }
