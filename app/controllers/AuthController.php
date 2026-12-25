@@ -136,4 +136,24 @@ class AuthController
         return $this->user->create($userData);
     }
 
+
+    // Check user login status
+    public function isLoggedIn()
+    {
+        // Check session exists
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        // Check user session
+        if (
+            isset($_SESSION['user']) &&
+            isset($_SESSION['user']['id'])
+        ) {
+            return true;
+        }
+
+        return false;
+    }
+
 }
