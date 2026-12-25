@@ -1,0 +1,18 @@
+
+<?php
+
+require_once __DIR__ . '/../models/Task.php';
+require_once __DIR__ . '/../models/Category.php';
+
+class TaskController
+{
+    private $task;
+    private $category;
+
+    // Constructor
+    public function __construct($db)
+    {
+        $this->task = new Task($db);
+        $this->category = new Category($db);
+    }
+}
