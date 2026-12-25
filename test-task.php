@@ -1,50 +1,37 @@
 
 <?php
 
-// Import Database class
 require_once __DIR__ . '/config/Database.php';
-
-// Import Task Model
 require_once __DIR__ . '/app/models/Task.php';
 
 try {
 
-    // Create Database object
     $database = new Database();
-
-    // Connect Database
     $db = $database->connect();
 
-    // Create Task object
     $task = new Task($db);
 
-    // User ID for testing
+    // Test data
+    $taskId = 1;
     $userId = 1;
 
-    // Get all tasks
-    $tasks = $task->getAll($userId);
+    // Get task by ID
+    $result = $task->getById($taskId, $userId);
 
-    // Display result
-    echo "<h2>Task List</h2>";
+    echo "<h2>Task Detail</h2>";
 
-    if (count($tasks) > 0) {
+    if ($result) {
 
-        foreach ($tasks as $item) {
-
-            echo "<p>";
-            echo "ID: " . htmlspecialchars($item['id']) . "<br>";
-            echo "Title: " . htmlspecialchars($item['title']) . "<br>";
-            echo "Priority: " . htmlspecialchars($item['priority']) . "<br>";
-            echo "Status: " . htmlspecialchars($item['status']) . "<br>";
-            echo "Category: " . htmlspecialchars($item['category_name'] ?? 'No category');
-            echo "</p>";
-
-            echo "<hr>";
-        }
+        echo "ID: " . htmlspecialchars($result['id']) . "<br>";
+        echo "Title: " . htmlspecialchars($result['title']) . "<br>";
+        echo "Description: " . htmlspecialchars($result['description'] ?? '') . "<br>";
+        echo "Priority: " . htmlspecialchars($result['priority']) . "<br>";
+        echo "Status: " . htmlspecialchars($result['status']) . "<br>";
+        echo "Category: " . htmlspecialchars($result['category_name'] ?? 'No category') . "<br>";
 
     } else {
 
-        echo "No tasks found!";
+        echo "Task not found!";
 
     }
 
