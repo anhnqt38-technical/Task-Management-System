@@ -16,39 +16,74 @@ class TaskController
         $this->category = new Category($db);
     }
 
-
-    // Get all tasks of a user
-    public function index($userId)
+    // Get current user ID
+    private function getUserId()
     {
-        return $this->task->getAll($userId);
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['user']['id'])) {
+            header('Location: index.php?url=auth/login');
+            exit;
+        }
+
+        return (int) $_SESSION['user']['id'];
     }
 
-    // Get task details
-    public function show($id, $userId)
+    // Display all tasks
+    public function index()
     {
+        $userId = $this->getUserId();
+
+        $tasks = $this->task->getAll($userId);
+
+        require_once __DIR__ . '/../views/tasks/index.php';
+    }
+
+    // Display task details
+    public function show($id)
+    {
+        $userId = $this->getUserId();
+
         return $this->task->getById($id, $userId);
     }
 
     // Create new task
     public function create($data)
     {
+        $userId = $this->getUserId();
+
+        $data['user_id'] = $userId;
+
         return $this->task->create($data);
     }
 
-    // Update existing task
-    public function update($id, $userId, $data)
+    // Update task
+    public function update($id, $data)
     {
+        $userId = $this->getUserId();
+
         return $this->task->update($id, $userId, $data);
     }
 
     // Delete task
-    public function delete($id, $userId)
+    public function delete($id)
     {
+        $userId = $this->getUserId();
+
         return $this->task->delete($id, $userId);
     }
-        // Update task status
-    public function updateStatus($id, $userId, $status)
+
+    // Update task status
+    public function updateStatus($id, $status)
     {
-        return $this->task->updateStatus($id, $userId, $status);
+        $userId = $this->getUserId();
+
+        return $this->task->updateStatus(
+            $id,
+            $userId,
+            $status
+        );
     }
 }

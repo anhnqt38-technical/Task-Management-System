@@ -1,20 +1,34 @@
+
 <?php
 
-// Import Router
+session_start();
+
+// Import Database and Router
+require_once __DIR__ . '/config/Database.php';
 require_once __DIR__ . '/core/Router.php';
 
-// Create Router
-$router = new Router();
+// Connect Database
+$database = new Database();
+$db = $database->connect();
 
-// Registe route
+// Create Router
+$router = new Router($db);
+
+// Register routes
 $router->get(
     'home/index',
     'HomeController',
     'index'
 );
 
-// Get URL from users
+$router->get(
+    'tasks',
+    'TaskController',
+    'index'
+);
+
+// Get URL
 $url = $_GET['url'] ?? 'home/index';
 
-// Navigation request
+// Dispatch request
 $router->dispatch($url);

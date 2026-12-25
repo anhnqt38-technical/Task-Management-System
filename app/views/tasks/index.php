@@ -1,0 +1,135 @@
+
+<?php
+$pageTitle = "My Tasks";
+
+require_once __DIR__ . '/../layouts/header.php';
+?>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <?php require_once __DIR__ . '/../layouts/sidebar.php'; ?>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center pt-3 pb-3 mb-3 border-bottom">
+                <h1 class="h2">My Tasks</h1>
+
+                <a href="index.php?url=tasks/create"
+                   class="btn btn-primary">
+                    + Add New Task
+                </a>
+            </div>
+
+            <!-- Task List -->
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    <h5 class="mb-0">Task List</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <?php if (!empty($tasks)): ?>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <?php foreach ($tasks as $index => $task): ?>
+
+                                        <tr>
+                                            <td>
+                                                <?= $index + 1 ?>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($task['title']) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($task['category_name'] ?? 'No category') ?>
+                                            </td>
+
+                                            <td>
+                                                <?php
+                                                $priority = $task['priority'];
+
+                                                $priorityClass = [
+                                                    'low' => 'success',
+                                                    'medium' => 'warning',
+                                                    'high' => 'danger'
+                                                ];
+
+                                                $class = $priorityClass[$priority] ?? 'secondary';
+                                                ?>
+
+                                                <span class="badge bg-<?= $class ?>">
+                                                    <?= htmlspecialchars(ucfirst($priority)) ?>
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <?php
+                                                $status = $task['status'];
+
+                                                $statusClass = [
+                                                    'pending' => 'secondary',
+                                                    'in_progress' => 'primary',
+                                                    'completed' => 'success'
+                                                ];
+
+                                                $class = $statusClass[$status] ?? 'secondary';
+                                                ?>
+
+                                                <span class="badge bg-<?= $class ?>">
+                                                    <?= htmlspecialchars(ucwords(str_replace('_', ' ', $status))) ?>
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($task['due_date'] ?? 'No deadline') ?>
+                                            </td>
+                                        </tr>
+
+                                    <?php endforeach; ?>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="alert alert-info">
+                            You don't have any tasks yet.
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+</div>
+
+<?php
+require_once __DIR__ . '/../layouts/footer.php';
+?>
