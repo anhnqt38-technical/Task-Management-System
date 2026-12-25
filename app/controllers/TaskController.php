@@ -23,4 +23,10 @@ class TaskController
         return $this->task->getAll($userId);
     }
 
+    // Get task details
+    public function show($id, $userId)
+    {
+        return $this->task->getById($id, $userId);
+    }
+
 }
