@@ -73,4 +73,175 @@ class Task
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Create new task
+    public function create($data)
+    {
+        $sql = "INSERT INTO tasks (
+                    user_id,
+                    category_id,
+                    title,
+                    description,
+                    priority,
+                    status,
+                    due_date
+                ) VALUES (
+                    :user_id,
+                    :category_id,
+                    :title,
+                    :description,
+                    :priority,
+                    :status,
+                    :due_date
+                )";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(
+            ':user_id',
+            $data['user_id'],
+            PDO::PARAM_INT
+        );
+
+        $stmt->bindValue(
+            ':category_id',
+            $data['category_id'] ?? null,
+            isset($data['category_id'])
+                ? PDO::PARAM_INT
+                : PDO::PARAM_NULL
+        );
+
+        $stmt->bindValue(
+            ':title',
+            $data['title'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':description',
+            $data['description'] ?? null,
+            isset($data['description'])
+                ? PDO::PARAM_STR
+                : PDO::PARAM_NULL
+        );
+
+        $stmt->bindValue(
+            ':priority',
+            $data['priority'] ?? 'medium',
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':status',
+            $data['status'] ?? 'pending',
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':due_date',
+            $data['due_date'] ?? null,
+            isset($data['due_date'])
+                ? PDO::PARAM_STR
+                : PDO::PARAM_NULL
+        );
+
+        if ($stmt->execute()) {
+            return $this->conn->lastInsertId();
+        }
+
+        return false;
+    }
+
+    // Update task
+    public function update($id, $userId, $data)
+    {
+        $sql = "UPDATE tasks SET
+                    category_id = :category_id,
+                    title = :title,
+                    description = :description,
+                    priority = :priority,
+                    status = :status,
+                    due_date = :due_date
+                WHERE id = :id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(
+            ':category_id',
+            $data['category_id'] ?? null,
+            isset($data['category_id'])
+                ? PDO::PARAM_INT
+                : PDO::PARAM_NULL
+        );
+
+        $stmt->bindValue(
+            ':title',
+            $data['title'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':description',
+            $data['description'] ?? null,
+            isset($data['description'])
+                ? PDO::PARAM_STR
+                : PDO::PARAM_NULL
+        );
+
+        $stmt->bindValue(
+            ':priority',
+            $data['priority'] ?? 'medium',
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':status',
+            $data['status'] ?? 'pending',
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':due_date',
+            $data['due_date'] ?? null,
+            isset($data['due_date'])
+                ? PDO::PARAM_STR
+                : PDO::PARAM_NULL
+        );
+
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->bindValue(
+            ':user_id',
+            $userId,
+            PDO::PARAM_INT
+        );
+
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
+
+    // Delete task
+    public function delete($id, $userId)
+    {
+        $sql = "DELETE FROM tasks
+                WHERE id = :id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->bindValue(
+            ':user_id',
+            $userId,
+            PDO::PARAM_INT
+        );
+
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
 }
