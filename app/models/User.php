@@ -151,4 +151,52 @@ class User
         return false;
     }
 
+
+    // Update user
+    public function update($id, $data)
+    {
+        $sql = "UPDATE users SET
+                    full_name = :full_name,
+                    email = :email,
+                    role = :role,
+                    status = :status
+                WHERE id = :id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(
+            ':full_name',
+            $data['full_name'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':email',
+            $data['email'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':role',
+            $data['role'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':status',
+            $data['status'],
+            PDO::PARAM_INT
+        );
+
+        $stmt->bindValue(
+            ':id',
+            $id,
+            PDO::PARAM_INT
+        );
+
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
 }
