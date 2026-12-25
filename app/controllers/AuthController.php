@@ -173,4 +173,17 @@ class AuthController
         return false;
     }
 
+
+    // Get current logged-in user
+    public function getCurrentUser()
+    {
+        // Check login status
+        if (!$this->isLoggedIn()) {
+            return null;
+        }
+
+        // Return current user information
+        return $_SESSION['user'];
+    }
+
 }
