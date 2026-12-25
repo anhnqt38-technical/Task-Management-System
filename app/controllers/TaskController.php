@@ -15,4 +15,12 @@ class TaskController
         $this->task = new Task($db);
         $this->category = new Category($db);
     }
+
+
+    // Get all tasks of a user
+    public function index($userId)
+    {
+        return $this->task->getAll($userId);
+    }
+
 }
