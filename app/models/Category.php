@@ -123,4 +123,31 @@ class Category
         return $stmt->rowCount() > 0;
     }
 
+
+    // Delete category
+    public function delete($id, $userId)
+    {
+        $sql = "DELETE FROM categories
+                WHERE id = :id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(
+            ':id',
+            $id,
+            PDO::PARAM_INT
+        );
+
+        $stmt->bindValue(
+            ':user_id',
+            $userId,
+            PDO::PARAM_INT
+        );
+
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
 }
