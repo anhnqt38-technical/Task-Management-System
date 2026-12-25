@@ -29,4 +29,10 @@ class TaskController
         return $this->task->getById($id, $userId);
     }
 
+    // Create new task
+    public function create($data)
+    {
+        return $this->task->create($data);
+    }
+
 }
