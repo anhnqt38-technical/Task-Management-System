@@ -88,4 +88,52 @@ class AuthController
         return true;
     }
 
+
+    // Register new user
+    public function register($data)
+    {
+        // Get user information
+        $fullName = trim($data['full_name'] ?? '');
+        $email = trim($data['email'] ?? '');
+        $password = $data['password'] ?? '';
+
+        // Validate required fields
+        if (
+            empty($fullName) ||
+            empty($email) ||
+            empty($password)
+        ) {
+            return false;
+        }
+
+        // Validate email
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        // Validate password length
+        if (strlen($password) < 8) {
+            return false;
+        }
+
+        // Check existing email
+        $existingUser = $this->user->getByEmail($email);
+
+        if ($existingUser) {
+            return false;
+        }
+
+        // Prepare user data
+        $userData = [
+            'full_name' => $fullName,
+            'email' => $email,
+            'password' => $password,
+            'role' => 'user',
+            'status' => 1
+        ];
+
+        // Create user
+        return $this->user->create($userData);
+    }
+
 }
