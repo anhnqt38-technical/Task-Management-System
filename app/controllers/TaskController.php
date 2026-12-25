@@ -41,4 +41,10 @@ class TaskController
         return $this->task->update($id, $userId, $data);
     }
 
+    // Delete task
+    public function delete($id, $userId)
+    {
+        return $this->task->delete($id, $userId);
+    }
+    
 }
