@@ -1,44 +1,42 @@
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$pageTitle = "Dashboard";
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+require_once __DIR__ . '/../layouts/header.php';
+?>
 
-    <title>Task Management System</title>
+<div class="container-fluid">
+    <div class="row">
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-</head>
+        <?php require_once __DIR__ . '/../layouts/sidebar.php'; ?>
 
-<body>
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
 
-    <div class="container mt-5">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body text-center">
-
-                <h1 class="text-primary">
-                    Task Management System
-                </h1>
-
-                <p class="text-muted">
-                    Welcome to our Task Management System!
-                </p>
-
-                <button class="btn btn-primary">
-                    Get Started
-                </button>
-
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Dashboard</h1>
             </div>
 
-        </div>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Welcome to Task Management System!
+                    </h5>
+
+                    <p class="card-text">
+                        Manage your tasks effectively and improve your productivity.
+                    </p>
+
+                    <a href="index.php?url=tasks" class="btn btn-primary">
+                        View My Tasks
+                    </a>
+                </div>
+            </div>
+
+        </main>
 
     </div>
+</div>
 
-</body>
-</html>
+<?php
+require_once __DIR__ . '/../layouts/footer.php';
+?>
