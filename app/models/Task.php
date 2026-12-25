@@ -1,4 +1,3 @@
-
 <?php
 
 class Task
@@ -33,9 +32,7 @@ class Task
                 ORDER BY tasks.created_at DESC";
 
         $stmt = $this->conn->prepare($sql);
-
         $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
-
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -64,10 +61,8 @@ class Task
                 AND tasks.user_id = :user_id";
 
         $stmt = $this->conn->prepare($sql);
-
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
-
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -96,52 +91,29 @@ class Task
 
         $stmt = $this->conn->prepare($sql);
 
-        $stmt->bindValue(
-            ':user_id',
-            $data['user_id'],
-            PDO::PARAM_INT
-        );
+        $stmt->bindValue(':user_id', $data['user_id'], PDO::PARAM_INT);
 
         $stmt->bindValue(
             ':category_id',
             $data['category_id'] ?? null,
-            isset($data['category_id'])
-                ? PDO::PARAM_INT
-                : PDO::PARAM_NULL
+            isset($data['category_id']) ? PDO::PARAM_INT : PDO::PARAM_NULL
         );
 
-        $stmt->bindValue(
-            ':title',
-            $data['title'],
-            PDO::PARAM_STR
-        );
+        $stmt->bindValue(':title', $data['title'], PDO::PARAM_STR);
 
         $stmt->bindValue(
             ':description',
             $data['description'] ?? null,
-            isset($data['description'])
-                ? PDO::PARAM_STR
-                : PDO::PARAM_NULL
+            isset($data['description']) ? PDO::PARAM_STR : PDO::PARAM_NULL
         );
 
-        $stmt->bindValue(
-            ':priority',
-            $data['priority'] ?? 'medium',
-            PDO::PARAM_STR
-        );
-
-        $stmt->bindValue(
-            ':status',
-            $data['status'] ?? 'pending',
-            PDO::PARAM_STR
-        );
+        $stmt->bindValue(':priority', $data['priority'] ?? 'medium', PDO::PARAM_STR);
+        $stmt->bindValue(':status', $data['status'] ?? 'pending', PDO::PARAM_STR);
 
         $stmt->bindValue(
             ':due_date',
             $data['due_date'] ?? null,
-            isset($data['due_date'])
-                ? PDO::PARAM_STR
-                : PDO::PARAM_NULL
+            isset($data['due_date']) ? PDO::PARAM_STR : PDO::PARAM_NULL
         );
 
         if ($stmt->execute()) {
@@ -169,58 +141,42 @@ class Task
         $stmt->bindValue(
             ':category_id',
             $data['category_id'] ?? null,
-            isset($data['category_id'])
-                ? PDO::PARAM_INT
-                : PDO::PARAM_NULL
+            isset($data['category_id']) ? PDO::PARAM_INT : PDO::PARAM_NULL
         );
 
-        $stmt->bindValue(
-            ':title',
-            $data['title'],
-            PDO::PARAM_STR
-        );
+        $stmt->bindValue(':title', $data['title'], PDO::PARAM_STR);
 
         $stmt->bindValue(
             ':description',
             $data['description'] ?? null,
-            isset($data['description'])
-                ? PDO::PARAM_STR
-                : PDO::PARAM_NULL
+            isset($data['description']) ? PDO::PARAM_STR : PDO::PARAM_NULL
         );
 
-        $stmt->bindValue(
-            ':priority',
-            $data['priority'] ?? 'medium',
-            PDO::PARAM_STR
-        );
-
-        $stmt->bindValue(
-            ':status',
-            $data['status'] ?? 'pending',
-            PDO::PARAM_STR
-        );
+        $stmt->bindValue(':priority', $data['priority'] ?? 'medium', PDO::PARAM_STR);
+        $stmt->bindValue(':status', $data['status'] ?? 'pending', PDO::PARAM_STR);
 
         $stmt->bindValue(
             ':due_date',
             $data['due_date'] ?? null,
-            isset($data['due_date'])
-                ? PDO::PARAM_STR
-                : PDO::PARAM_NULL
+            isset($data['due_date']) ? PDO::PARAM_STR : PDO::PARAM_NULL
         );
 
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-
-        $stmt->bindValue(
-            ':user_id',
-            $userId,
-            PDO::PARAM_INT
-        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
 
         $stmt->execute();
 
-        return $stmt->rowCount() > 0;
-    }
+        // If the database changed the task, the update succeeded.
+        if ($stmt->rowCount() > 0) {
+            return true;
+        }
 
+        // If no values changed, check whether this task exists
+        // and belongs to the current user.
+        $task = $this->getById($id, $userId);
+
+        return $task !== false;
+    }
 
     // Delete task
     public function delete($id, $userId)
@@ -230,53 +186,39 @@ class Task
                 AND user_id = :user_id";
 
         $stmt = $this->conn->prepare($sql);
-
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-
-        $stmt->bindValue(
-            ':user_id',
-            $userId,
-            PDO::PARAM_INT
-        );
-
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
     }
 
-
     // Update task status
     public function updateStatus($id, $userId, $status)
     {
-        // Danh sach trang thai hop le
+        // List of valid statuses
         $allowedStatuses = [
             'pending',
             'in_progress',
             'completed'
         ];
 
-        // Kiem tra trang thai
+        // Validate status
         if (!in_array($status, $allowedStatuses, true)) {
             return false;
         }
 
-        // Cau lenh SQL
         $sql = "UPDATE tasks
                 SET status = :status
                 WHERE id = :id
                 AND user_id = :user_id";
 
         $stmt = $this->conn->prepare($sql);
-
-        // Truyen du lieu vao SQL
         $stmt->bindValue(':status', $status, PDO::PARAM_STR);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
-
-        // Thuc thi
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
     }
-    
 }

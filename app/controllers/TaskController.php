@@ -35,4 +35,10 @@ class TaskController
         return $this->task->create($data);
     }
 
+    // Update existing task
+    public function update($id, $userId, $data)
+    {
+        return $this->task->update($id, $userId, $data);
+    }
+
 }
