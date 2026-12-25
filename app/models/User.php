@@ -88,4 +88,67 @@ class User
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+
+    // Create new user
+    public function create($data)
+    {
+        // Hash password
+        $hashedPassword = password_hash(
+            $data['password'],
+            PASSWORD_DEFAULT
+        );
+
+        $sql = "INSERT INTO users (
+                    full_name,
+                    email,
+                    password,
+                    role,
+                    status
+                ) VALUES (
+                    :full_name,
+                    :email,
+                    :password,
+                    :role,
+                    :status
+                )";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->bindValue(
+            ':full_name',
+            $data['full_name'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':email',
+            $data['email'],
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':password',
+            $hashedPassword,
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':role',
+            $data['role'] ?? 'user',
+            PDO::PARAM_STR
+        );
+
+        $stmt->bindValue(
+            ':status',
+            $data['status'] ?? 1,
+            PDO::PARAM_INT
+        );
+
+        if ($stmt->execute()) {
+            return $this->conn->lastInsertId();
+        }
+
+        return false;
+    }
+
 }
