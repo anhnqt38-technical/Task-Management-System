@@ -27,6 +27,17 @@ require_once __DIR__ . '/../layouts/header.php';
                     class="btn btn-secondary">
                         Back to Tasks
                     </a>
+
+                    <form action="index.php?url=tasks/delete/<?= (int)$task['id'] ?>"
+                        method="POST"
+                        class="d-inline"
+                        onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                        <button type="submit" class="btn btn-danger">
+                            Delete Task
+                        </button>
+
+                    </form>
                 </div>
 
             </div>

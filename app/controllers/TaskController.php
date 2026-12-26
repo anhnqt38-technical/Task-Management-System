@@ -38,6 +38,14 @@ class TaskController
 
         $tasks = $this->task->getAll($userId);
 
+        // Get success message
+        $success = $_SESSION['task_success'] ?? '';
+        unset($_SESSION['task_success']);
+
+        // Get error message
+        $error = $_SESSION['task_error'] ?? '';
+        unset($_SESSION['task_error']);
+
         require_once __DIR__ . '/../views/tasks/index.php';
     }
 
@@ -264,9 +272,34 @@ class TaskController
     {
         $userId = $this->getUserId();
 
-        return $this->task->delete($id, $userId);
-    }
+        // Only accept POST request
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?url=tasks');
+            exit;
+        }
 
+        // Check whether task belongs to current user
+        $task = $this->task->getById($id, $userId);
+
+        if (!$task) {
+            http_response_code(404);
+            echo "404 - Task Not Found!";
+            return;
+        }
+
+        // Delete task
+        $result = $this->task->delete($id, $userId);
+
+        if ($result) {
+            $_SESSION['task_success'] = 'Task deleted successfully!';
+        } else {
+            $_SESSION['task_error'] = 'Failed to delete task.';
+        }
+
+        // Redirect to task list
+        header('Location: index.php?url=tasks');
+        exit;
+    }
     // Update task status
     public function updateStatus($id, $status)
     {

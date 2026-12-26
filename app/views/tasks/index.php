@@ -22,6 +22,18 @@ require_once __DIR__ . '/../layouts/header.php';
                 </a>
             </div>
 
+            <?php if (!empty($success)): ?>
+                <div class="alert alert-success" role="alert">
+                    <?= htmlspecialchars($success) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($error)): ?>
+                <div class="alert alert-danger" role="alert">
+                    <?= htmlspecialchars($error) ?>
+                </div>
+            <?php endif; ?>
+
             <!-- Task List -->
             <div class="card shadow-sm">
 
@@ -112,6 +124,17 @@ require_once __DIR__ . '/../layouts/header.php';
                                                    class="btn btn-sm btn-info">
                                                     View
                                                 </a>
+
+                                                <form action="index.php?url=tasks/delete/<?= (int)$task['id'] ?>"
+                                                    method="POST"
+                                                    class="d-inline"
+                                                    onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        Delete
+                                                    </button>
+
+                                                </form>
                                             </td>
                                         </tr>
 

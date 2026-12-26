@@ -77,6 +77,13 @@ $router->get(
     'update'
 );
 
+// Delete task
+$router->get(
+    'tasks/delete/{id}',
+    'TaskController',
+    'delete'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 
