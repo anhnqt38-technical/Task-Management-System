@@ -41,6 +41,33 @@ require_once __DIR__ . '/../layouts/header.php';
                     <h5 class="mb-0">Task List</h5>
                 </div>
 
+                <!-- Task Search -->
+                <form method="GET" action="index.php" class="row g-2 mb-3">
+                    <input type="hidden" name="url" value="tasks">
+
+                    <div class="col-md-6">
+                        <input
+                            type="text"
+                            name="keyword"
+                            class="form-control"
+                            placeholder="Search task by title..."
+                            value="<?= htmlspecialchars($keyword ?? '') ?>"
+                        >
+                    </div>
+
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
+                            Search
+                        </button>
+                    </div>
+
+                    <div class="col-auto">
+                        <a href="index.php?url=tasks" class="btn btn-secondary">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+
                 <div class="card-body">
 
                     <?php if (!empty($tasks)): ?>
@@ -133,7 +160,6 @@ require_once __DIR__ . '/../layouts/header.php';
                                                     <button type="submit" class="btn btn-danger btn-sm">
                                                         Delete
                                                     </button>
-
                                                 </form>
                                             </td>
                                         </tr>

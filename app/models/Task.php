@@ -12,7 +12,7 @@ class Task
     }
 
     // Get all tasks
-    public function getAll($userId)
+    public function getAll($userId, $keyword = '')
     {
         $sql = "SELECT 
                     tasks.id,
@@ -28,11 +28,24 @@ class Task
                 LEFT JOIN categories
                     ON tasks.category_id = categories.id
                     AND tasks.user_id = categories.user_id
-                WHERE tasks.user_id = :user_id
-                ORDER BY tasks.created_at DESC";
+                WHERE tasks.user_id = :user_id";
+
+        // Nếu có từ khóa thì tìm kiếm theo tiêu đề
+        if (!empty($keyword)) {
+            $sql .= " AND tasks.title LIKE :keyword";
+        }
+
+        $sql .= " ORDER BY tasks.created_at DESC";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
+
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+
+        if (!empty($keyword)) {
+            $searchKeyword = '%' . $keyword . '%';
+            $stmt->bindValue(':keyword', $searchKeyword, PDO::PARAM_STR);
+        }
+
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

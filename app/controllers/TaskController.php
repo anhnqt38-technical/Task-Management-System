@@ -36,7 +36,11 @@ class TaskController
     {
         $userId = $this->getUserId();
 
-        $tasks = $this->task->getAll($userId);
+        // Get search keyword
+        $keyword = trim($_GET['keyword'] ?? '');
+
+        // Get tasks
+        $tasks = $this->task->getAll($userId, $keyword);
 
         // Get success message
         $success = $_SESSION['task_success'] ?? '';
