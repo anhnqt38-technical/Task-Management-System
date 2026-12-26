@@ -41,11 +41,14 @@ require_once __DIR__ . '/../layouts/header.php';
                     <h5 class="mb-0">Task List</h5>
                 </div>
 
-                <!-- Task Search -->
-                <form method="GET" action="index.php" class="row g-2 mb-3">
+                <!-- Task Search and Filter -->
+                <form method="GET" action="index.php" class="row g-3 mb-3">
+
                     <input type="hidden" name="url" value="tasks">
 
-                    <div class="col-md-6">
+                    <!-- Search -->
+                    <div class="col-md-4">
+                        <label class="form-label">Search Task</label>
                         <input
                             type="text"
                             name="keyword"
@@ -55,19 +58,77 @@ require_once __DIR__ . '/../layouts/header.php';
                         >
                     </div>
 
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-primary">
-                            Search
-                        </button>
+                    <!-- Filter Status -->
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="pending"
+                                <?= ($filters['status'] ?? '') === 'pending' ? 'selected' : '' ?>>
+                                Pending
+                            </option>
+                            <option value="in_progress"
+                                <?= ($filters['status'] ?? '') === 'in_progress' ? 'selected' : '' ?>>
+                                In Progress
+                            </option>
+                            <option value="completed"
+                                <?= ($filters['status'] ?? '') === 'completed' ? 'selected' : '' ?>>
+                                Completed
+                            </option>
+                        </select>
                     </div>
 
-                    <div class="col-auto">
+                    <!-- Filter Priority -->
+                    <div class="col-md-2">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="">All Priority</option>
+                            <option value="low"
+                                <?= ($filters['priority'] ?? '') === 'low' ? 'selected' : '' ?>>
+                                Low
+                            </option>
+                            <option value="medium"
+                                <?= ($filters['priority'] ?? '') === 'medium' ? 'selected' : '' ?>>
+                                Medium
+                            </option>
+                            <option value="high"
+                                <?= ($filters['priority'] ?? '') === 'high' ? 'selected' : '' ?>>
+                                High
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Category -->
+                    <div class="col-md-2">
+                        <label class="form-label">Category</label>
+                        <select name="category_id" class="form-select">
+                            <option value="">All Categories</option>
+
+                            <?php foreach ($categories as $category): ?>
+                                <option
+                                    value="<?= (int) $category['id'] ?>"
+                                    <?= (string) ($filters['category_id'] ?? '') === (string) $category['id'] ? 'selected' : '' ?>
+                                >
+                                    <?= htmlspecialchars($category['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            Apply Filters
+                        </button>
+
                         <a href="index.php?url=tasks" class="btn btn-secondary">
                             Reset
                         </a>
                     </div>
-                </form>
 
+                </form>
+                
                 <div class="card-body">
 
                     <?php if (!empty($tasks)): ?>

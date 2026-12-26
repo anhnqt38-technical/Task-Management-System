@@ -11,10 +11,10 @@ class Task
         $this->conn = $db;
     }
 
-    // Get all tasks
-    public function getAll($userId, $keyword = '')
+    // Get all tasks with search and filters
+    public function getAll($userId, $keyword = '', $filters = [])
     {
-        $sql = "SELECT 
+        $sql = "SELECT
                     tasks.id,
                     tasks.title,
                     tasks.description,
@@ -30,9 +30,24 @@ class Task
                     AND tasks.user_id = categories.user_id
                 WHERE tasks.user_id = :user_id";
 
-        // Nếu có từ khóa thì tìm kiếm theo tiêu đề
-        if (!empty($keyword)) {
+        // Search by title
+        if ($keyword !== '') {
             $sql .= " AND tasks.title LIKE :keyword";
+        }
+
+        // Filter by status
+        if (!empty($filters['status'])) {
+            $sql .= " AND tasks.status = :status";
+        }
+
+        // Filter by priority
+        if (!empty($filters['priority'])) {
+            $sql .= " AND tasks.priority = :priority";
+        }
+
+        // Filter by category
+        if (!empty($filters['category_id'])) {
+            $sql .= " AND tasks.category_id = :category_id";
         }
 
         $sql .= " ORDER BY tasks.created_at DESC";
@@ -41,9 +56,20 @@ class Task
 
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
 
-        if (!empty($keyword)) {
-            $searchKeyword = '%' . $keyword . '%';
-            $stmt->bindValue(':keyword', $searchKeyword, PDO::PARAM_STR);
+        if ($keyword !== '') {
+            $stmt->bindValue(':keyword', '%' . $keyword . '%', PDO::PARAM_STR);
+        }
+
+        if (!empty($filters['status'])) {
+            $stmt->bindValue(':status', $filters['status'], PDO::PARAM_STR);
+        }
+
+        if (!empty($filters['priority'])) {
+            $stmt->bindValue(':priority', $filters['priority'], PDO::PARAM_STR);
+        }
+
+        if (!empty($filters['category_id'])) {
+            $stmt->bindValue(':category_id', $filters['category_id'], PDO::PARAM_INT);
         }
 
         $stmt->execute();

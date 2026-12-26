@@ -39,8 +39,40 @@ class TaskController
         // Get search keyword
         $keyword = trim($_GET['keyword'] ?? '');
 
-        // Get tasks
-        $tasks = $this->task->getAll($userId, $keyword);
+        // Get filter values
+        $filters = [
+            'status' => $_GET['status'] ?? '',
+            'priority' => $_GET['priority'] ?? '',
+            'category_id' => $_GET['category_id'] ?? ''
+        ];
+
+        // Validate status
+        $allowedStatuses = ['pending', 'in_progress', 'completed'];
+
+        if (!in_array($filters['status'], $allowedStatuses, true)) {
+            $filters['status'] = '';
+        }
+
+        // Validate priority
+        $allowedPriorities = ['low', 'medium', 'high'];
+
+        if (!in_array($filters['priority'], $allowedPriorities, true)) {
+            $filters['priority'] = '';
+        }
+
+        // Validate category ID
+        if (
+            $filters['category_id'] !== '' &&
+            !ctype_digit((string) $filters['category_id'])
+        ) {
+            $filters['category_id'] = '';
+        }
+
+        // Get categories
+        $categories = $this->category->getAll($userId);
+
+        // Get filtered tasks
+        $tasks = $this->task->getAll($userId, $keyword, $filters);
 
         // Get success message
         $success = $_SESSION['task_success'] ?? '';
