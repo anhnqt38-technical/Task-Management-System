@@ -91,6 +91,34 @@ $router->get(
     'index'
 );
 
+// Create category
+$router->get(
+    'categories/create',
+    'CategoryController',
+    'create'
+);
+
+// Store category
+$router->post(
+    'categories/store',
+    'CategoryController',
+    'store'
+);
+
+// Edit category
+$router->get(
+    'categories/edit/{id}',
+    'CategoryController',
+    'edit'
+);
+
+// Update category
+$router->post(
+    'categories/update/{id}',
+    'CategoryController',
+    'update'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 

@@ -21,6 +21,15 @@ class Router
         ];
     }
 
+    // Register POST route
+    public function post($route, $controller, $method)
+    {
+        $this->routes[$route] = [
+            'controller' => $controller,
+            'method' => $method
+        ];
+    }
+
     // Dispatch request
     public function dispatch($route)
     {

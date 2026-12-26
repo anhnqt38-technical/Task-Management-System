@@ -9,7 +9,7 @@ $db = $database->connect();
 $email = 'anhnqt38@gmail.com';
 
 // Tự chọn mật khẩu mới tại đây
-$newPassword = '@Ta04022007';
+$newPassword = '123123';
 
 // Hash mật khẩu
 $hashedPassword = password_hash(
