@@ -84,6 +84,13 @@ $router->get(
     'delete'
 );
 
+// Category list
+$router->get(
+    'categories',
+    'CategoryController',
+    'index'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 
