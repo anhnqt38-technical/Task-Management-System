@@ -152,4 +152,28 @@ class CategoryController
         header('Location: index.php?url=categories');
         exit;
     }
+
+    // Delete category
+    public function delete($id)
+    {
+        $userId = $this->getUserId();
+
+        // Only accept POST request
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?url=categories');
+            exit;
+        }
+
+        // Delete category
+        $result = $this->category->delete($id, $userId);
+
+        if ($result) {
+            $_SESSION['category_success'] = 'Category deleted successfully!';
+        } else {
+            $_SESSION['category_error'] = 'Failed to delete category!';
+        }
+
+        header('Location: index.php?url=categories');
+        exit;
+    }
 }

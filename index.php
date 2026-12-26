@@ -119,6 +119,13 @@ $router->post(
     'update'
 );
 
+// Delete category
+$router->post(
+    'categories/delete/{id}',
+    'CategoryController',
+    'delete'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 
