@@ -17,10 +17,17 @@ require_once __DIR__ . '/../layouts/header.php';
 
                 <h1 class="h2">Task Details</h1>
 
-                <a href="index.php?url=tasks"
-                   class="btn btn-secondary">
-                    Back to Tasks
-                </a>
+                <div>
+                    <a href="index.php?url=tasks/edit/<?= (int)$task['id'] ?>"
+                    class="btn btn-warning">
+                        Edit Task
+                    </a>
+
+                    <a href="index.php?url=tasks"
+                    class="btn btn-secondary">
+                        Back to Tasks
+                    </a>
+                </div>
 
             </div>
 

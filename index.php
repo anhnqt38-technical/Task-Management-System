@@ -63,6 +63,20 @@ $router->get(
     'store'
 );
 
+// Edit task
+$router->get(
+    'tasks/edit/{id}',
+    'TaskController',
+    'edit'
+);
+
+// Update task
+$router->get(
+    'tasks/update/{id}',
+    'TaskController',
+    'update'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 

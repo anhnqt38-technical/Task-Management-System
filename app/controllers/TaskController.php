@@ -151,12 +151,112 @@ class TaskController
         exit;
     }
 
-    // Update existing task
-    public function update($id, $data)
+    // Display edit task form
+    public function edit($id)
     {
         $userId = $this->getUserId();
 
-        return $this->task->update($id, $userId, $data);
+        // Get task information
+        $task = $this->task->getById($id, $userId);
+
+        if (!$task) {
+            http_response_code(404);
+            echo "404 - Task Not Found!";
+            return;
+        }
+
+        // Get categories
+        $categories = $this->category->getAll($userId);
+
+        // Get error message
+        $error = $_SESSION['task_error'] ?? '';
+        unset($_SESSION['task_error']);
+
+        require_once __DIR__ . '/../views/tasks/edit.php';
+    }
+
+
+    // Update existing task
+    public function update($id)
+    {
+        $userId = $this->getUserId();
+
+        // Only accept POST request
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?url=tasks');
+            exit;
+        }
+
+        // Check task ownership
+        $task = $this->task->getById($id, $userId);
+
+        if (!$task) {
+            http_response_code(404);
+            echo "404 - Task Not Found!";
+            return;
+        }
+
+        // Get form data
+        $title = trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+
+        $categoryId = !empty($_POST['category_id'])
+            ? (int) $_POST['category_id']
+            : null;
+
+        $priority = $_POST['priority'] ?? 'medium';
+
+        $dueDate = !empty($_POST['due_date'])
+            ? $_POST['due_date']
+            : null;
+
+        // Validate title
+        if ($title === '') {
+            $_SESSION['task_error'] = 'Task title is required.';
+            header('Location: index.php?url=tasks/edit/' . $id);
+            exit;
+        }
+
+        // Validate priority
+        $allowedPriorities = ['low', 'medium', 'high'];
+
+        if (!in_array($priority, $allowedPriorities, true)) {
+            $_SESSION['task_error'] = 'Invalid task priority.';
+            header('Location: index.php?url=tasks/edit/' . $id);
+            exit;
+        }
+
+        // Check category ownership
+        if ($categoryId !== null) {
+            $category = $this->category->getById($categoryId, $userId);
+
+            if (!$category) {
+                $_SESSION['task_error'] = 'Invalid category.';
+                header('Location: index.php?url=tasks/edit/' . $id);
+                exit;
+            }
+        }
+
+        // Prepare updated data
+        $data = [
+            'category_id' => $categoryId,
+            'title' => $title,
+            'description' => $description !== '' ? $description : null,
+            'priority' => $priority,
+            'due_date' => $dueDate
+        ];
+
+        // Update task
+        $result = $this->task->update($id, $userId, $data);
+
+        if ($result) {
+            header('Location: index.php?url=tasks/show/' . $id);
+            exit;
+        }
+
+        $_SESSION['task_error'] = 'Failed to update task.';
+        header('Location: index.php?url=tasks/edit/' . $id);
+        exit;
     }
 
     // Delete task
