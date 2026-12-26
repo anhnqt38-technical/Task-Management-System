@@ -31,7 +31,7 @@ class TaskController
         return (int) $_SESSION['user']['id'];
     }
 
-    // Display all tasks
+    // Display all tasks of current user
     public function index()
     {
         $userId = $this->getUserId();
@@ -42,25 +42,20 @@ class TaskController
     }
 
     // Display task details
-// Display task details
-public function show($id)
-{
-    // Get current user ID
-    $userId = $this->getUserId();
+    public function show($id)
+    {
+        $userId = $this->getUserId();
 
-    // Get task details
-    $task = $this->task->getById($id, $userId);
+        $task = $this->task->getById($id, $userId);
 
-    // Check whether task exists
-    if (!$task) {
-        http_response_code(404);
-        echo "404 - Task Not Found!";
-        return;
+        if (!$task) {
+            http_response_code(404);
+            echo "404 - Task Not Found!";
+            return;
+        }
+
+        require_once __DIR__ . '/../views/tasks/show.php';
     }
-
-    // Display task detail page
-    require_once __DIR__ . '/../views/tasks/show.php';
-}
 
     // Create new task
     public function create($data)
@@ -72,7 +67,7 @@ public function show($id)
         return $this->task->create($data);
     }
 
-    // Update task
+    // Update existing task
     public function update($id, $data)
     {
         $userId = $this->getUserId();

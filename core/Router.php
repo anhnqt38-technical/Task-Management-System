@@ -38,23 +38,46 @@ class Router
                 $pattern
             );
 
-            // Check whether the URL matches the route
+            // Check whether URL matches the route
             if (preg_match('#^' . $pattern . '$#', $route, $matches)) {
 
-                // Remove the full matched URL
+                // Remove full matched URL
                 array_shift($matches);
 
                 $controllerName = $target['controller'];
                 $methodName = $target['method'];
 
-                // Load controller file
-                require_once __DIR__ . '/../app/controllers/'
-                    . $controllerName . '.php';
+                // Get controller file path
+                $controllerFile = dirname(__DIR__)
+                    . '/app/controllers/'
+                    . $controllerName
+                    . '.php';
 
-                // Create controller with database connection
+                // Check controller file
+                if (!file_exists($controllerFile)) {
+                    http_response_code(500);
+                    die("Controller file not found: " . $controllerFile);
+                }
+
+                // Load controller file
+                require_once $controllerFile;
+
+                // Check controller class
+                if (!class_exists($controllerName)) {
+                    http_response_code(500);
+                    die("Controller class not found: " . $controllerName);
+                }
+
+                // Create controller object
                 $controller = new $controllerName($this->db);
 
-                // Call method and pass URL parameters
+                // Check controller method
+                if (!method_exists($controller, $methodName)) {
+                    http_response_code(500);
+                    die("Controller method not found: " . $methodName);
+                }
+
+                // Call controller method and pass URL parameters
                 call_user_func_array(
                     [$controller, $methodName],
                     $matches
