@@ -50,6 +50,19 @@ $router->get(
     'AuthController',
     'logoutProcess'
 );
+
+$router->get(
+    'tasks/create',
+    'TaskController',
+    'create'
+);
+
+$router->get(
+    'tasks/store',
+    'TaskController',
+    'store'
+);
+
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 

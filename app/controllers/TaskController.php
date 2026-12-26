@@ -31,7 +31,7 @@ class TaskController
         return (int) $_SESSION['user']['id'];
     }
 
-    // Display all tasks of current user
+    // Display all tasks
     public function index()
     {
         $userId = $this->getUserId();
@@ -57,14 +57,98 @@ class TaskController
         require_once __DIR__ . '/../views/tasks/show.php';
     }
 
-    // Create new task
-    public function create($data)
+    // Display create task form
+    public function create()
     {
         $userId = $this->getUserId();
 
-        $data['user_id'] = $userId;
+        // Get categories of current user
+        $categories = $this->category->getAll($userId);
 
-        return $this->task->create($data);
+        // Get error message if exists
+        $error = $_SESSION['task_error'] ?? '';
+        unset($_SESSION['task_error']);
+
+        require_once __DIR__ . '/../views/tasks/create.php';
+    }
+
+    // Store new task
+    public function store()
+    {
+        $userId = $this->getUserId();
+
+        // Only accept POST request
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?url=tasks/create');
+            exit;
+        }
+
+        // Get form data
+        $title = trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $categoryId = !empty($_POST['category_id'])
+            ? (int) $_POST['category_id']
+            : null;
+
+        $priority = $_POST['priority'] ?? 'medium';
+        $dueDate = !empty($_POST['due_date'])
+            ? $_POST['due_date']
+            : null;
+
+        // Validate title
+        if ($title === '') {
+            $_SESSION['task_error'] = 'Task title is required.';
+            header('Location: index.php?url=tasks/create');
+            exit;
+        }
+
+        // Validate priority
+        $allowedPriorities = ['low', 'medium', 'high'];
+
+        if (!in_array($priority, $allowedPriorities, true)) {
+            $_SESSION['task_error'] = 'Invalid task priority.';
+            header('Location: index.php?url=tasks/create');
+            exit;
+        }
+
+        // Check category ownership
+        if ($categoryId !== null) {
+            $category = $this->category->getById(
+                $categoryId,
+                $userId
+            );
+
+            if (!$category) {
+                $_SESSION['task_error'] = 'Invalid category.';
+                header('Location: index.php?url=tasks/create');
+                exit;
+            }
+        }
+
+        // Prepare task data
+        $data = [
+            'user_id' => $userId,
+            'category_id' => $categoryId,
+            'title' => $title,
+            'description' => $description !== ''
+                ? $description
+                : null,
+            'priority' => $priority,
+            'status' => 'pending',
+            'due_date' => $dueDate
+        ];
+
+        // Create task
+        $taskId = $this->task->create($data);
+
+        if ($taskId) {
+            header('Location: index.php?url=tasks/show/' . $taskId);
+            exit;
+        }
+
+        $_SESSION['task_error'] = 'Failed to create task.';
+        header('Location: index.php?url=tasks/create');
+        exit;
     }
 
     // Update existing task
