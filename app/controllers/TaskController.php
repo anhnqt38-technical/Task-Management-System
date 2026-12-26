@@ -42,12 +42,25 @@ class TaskController
     }
 
     // Display task details
-    public function show($id)
-    {
-        $userId = $this->getUserId();
+// Display task details
+public function show($id)
+{
+    // Get current user ID
+    $userId = $this->getUserId();
 
-        return $this->task->getById($id, $userId);
+    // Get task details
+    $task = $this->task->getById($id, $userId);
+
+    // Check whether task exists
+    if (!$task) {
+        http_response_code(404);
+        echo "404 - Task Not Found!";
+        return;
     }
+
+    // Display task detail page
+    require_once __DIR__ . '/../views/tasks/show.php';
+}
 
     // Create new task
     public function create($data)

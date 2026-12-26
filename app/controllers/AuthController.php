@@ -185,5 +185,52 @@ class AuthController
         // Return current user information
         return $_SESSION['user'];
     }
+    
+    // Display login page
+    public function showLogin()
+    {
+        if ($this->isLoggedIn()) {
+            header('Location: index.php?url=tasks');
+            exit;
+        }
+
+        require_once __DIR__ . '/../views/auth/login.php';
+    }
+
+    // Process login form
+    public function loginProcess()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?url=auth/login');
+            exit;
+        }
+
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($this->login($email, $password)) {
+            header('Location: index.php?url=tasks');
+            exit;
+        }
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $_SESSION['login_error'] =
+            'Invalid email or password, or your account is inactive.';
+
+        header('Location: index.php?url=auth/login');
+        exit;
+    }
+
+    // Process logout
+    public function logoutProcess()
+    {
+        $this->logout();
+
+        header('Location: index.php?url=auth/login');
+        exit;
+    }
 
 }

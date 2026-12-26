@@ -27,6 +27,29 @@ $router->get(
     'index'
 );
 
+$router->get(
+    'tasks/show/{id}',
+    'TaskController',
+    'show'
+);
+
+$router->get(
+    'auth/login',
+    'AuthController',
+    'showLogin'
+);
+
+$router->get(
+    'auth/login-submit',
+    'AuthController',
+    'loginProcess'
+);
+
+$router->get(
+    'auth/logout',
+    'AuthController',
+    'logoutProcess'
+);
 // Get URL
 $url = $_GET['url'] ?? 'home/index';
 

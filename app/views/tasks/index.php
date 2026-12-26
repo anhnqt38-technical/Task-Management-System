@@ -45,6 +45,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <th>Priority</th>
                                         <th>Status</th>
                                         <th>Due Date</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
 
@@ -103,6 +104,14 @@ require_once __DIR__ . '/../layouts/header.php';
 
                                             <td>
                                                 <?= htmlspecialchars($task['due_date'] ?? 'No deadline') ?>
+                                            </td>
+
+                                            <!-- Actions -->
+                                            <td>
+                                                <a href="index.php?url=tasks/show/<?= (int)$task['id'] ?>"
+                                                   class="btn btn-sm btn-info">
+                                                    View
+                                                </a>
                                             </td>
                                         </tr>
 
